@@ -131,7 +131,7 @@ def main() -> None:
     ALIGN_DIR.mkdir(parents=True, exist_ok=True)
 
     # Load PyTorch models & diffusion modules directly from Task 1 and Task 2
-    uncond_model, uncond_cfg = load_uncond_model(UNCOND_PROJECT_DIR / "model" / "ddpm_mnist.pt")
+    uncond_model, uncond_cfg, uncond_weight_tag = load_uncond_model(UNCOND_PROJECT_DIR / "model" / "ddpm_mnist.pt")
     cond_model, _, cond_weight_tag = load_cond_model(COND_PROJECT_DIR / "model" / "ddpm_cond_mnist.pt")
 
     uncond_diff_mod = load_module_from_path("uncond_diffusion", UNCOND_PROJECT_DIR / "core" / "diffusion.py")
@@ -221,7 +221,7 @@ def main() -> None:
             "pytorch_vs_ort_cpu": u_err,
         }
 
-        # Conditional
+        # Conditional (matches latest mini-ddpm-conditional default: clip_x0=False)
         pt_cond_x0 = cond_diffusion.sample_ddim(
             model=cond_model,
             y=y_tensor,
@@ -229,10 +229,10 @@ def main() -> None:
             num_steps=steps,
             eta=0.0,
             x_T=x_T_torch,
-            clip_x0=True,
+            clip_x0=False,
             show_progress=False,
         ).numpy()
-        ort_cond_x0 = run_ort_ddim(cond_sess, x_T_np, alphas_cumprod, seq_desc, label=COND_LABEL, clip_x0=True)
+        ort_cond_x0 = run_ort_ddim(cond_sess, x_T_np, alphas_cumprod, seq_desc, label=COND_LABEL, clip_x0=False)
 
         c_bin = f"alignment/ref_cond_y{COND_LABEL}_ddim{steps}.bin"
         c_png = f"alignment/ref_cond_y{COND_LABEL}_ddim{steps}.png"
@@ -245,7 +245,7 @@ def main() -> None:
             "mode": "conditional",
             "steps": steps,
             "eta": 0.0,
-            "clip_x0": True,
+            "clip_x0": False,
             "label": COND_LABEL,
             "timesteps": seq_desc,
             "ref_tensor_path": c_bin,
@@ -265,6 +265,7 @@ def main() -> None:
             "beta_end": 0.02,
             "data_range": [-1.0, 1.0],
         },
+        "uncond_weight_tag": uncond_weight_tag,
         "cond_weight_tag": cond_weight_tag,
         "single_step": {
             "unconditional": {

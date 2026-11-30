@@ -1,5 +1,5 @@
 {
-  "testedAt": "2026-11-29T15:17:17.067Z",
+  "testedAt": "2026-11-30T09:21:14.829Z",
   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
   "webgpuAdapter": {
     "vendor": "intel",
@@ -66,40 +66,40 @@
       "modelUrl": "./models/unet_uncond.onnx",
       "sizeBytes": 16566432,
       "sizeMB": 15.8,
-      "fetchMs": 90.69999998807907,
-      "initMs": 83.59999999403954,
-      "totalLoadMs": 174.2999999821186
+      "fetchMs": 72.5,
+      "initMs": 3896.199999999255,
+      "totalLoadMs": 3968.699999999255
     },
     "conditional": {
       "mode": "conditional",
       "modelUrl": "./models/unet_cond.onnx",
       "sizeBytes": 16840306,
       "sizeMB": 16.06,
-      "fetchMs": 92.2000000178814,
-      "initMs": 27408,
-      "totalLoadMs": 27500.20000001788
+      "fetchMs": 76.69999999925494,
+      "initMs": 98.09999999776483,
+      "totalLoadMs": 174.79999999701977
     }
   },
   "singleStep": {
     "unconditional": {
       "t": 999,
       "label": null,
-      "elapsedMs": 25.5,
+      "elapsedMs": 1313.800000000745,
       "webgpuVsPytorch": {
-        "mae": 3.6225122000489917e-7,
-        "maxAbsErr": 0.0000030994415283203125,
-        "rmse": 5.172298517664286e-7
+        "mae": 3.762681296152272e-7,
+        "maxAbsErr": 0.00000286102294921875,
+        "rmse": 5.332883997750883e-7
       },
       "ortCpuBaseline": {
-        "mae": 2.905560125197683e-7,
-        "max_abs_err": 0.0000019073486328125,
-        "rmse": 4.1000723591880023e-7
+        "mae": 2.95962939960692e-7,
+        "max_abs_err": 0.0000021457672119140625,
+        "rmse": 4.239713903889718e-7
       }
     },
     "conditional": {
       "t": 999,
       "label": 7,
-      "elapsedMs": 19.599999994039536,
+      "elapsedMs": 54.20000000298023,
       "webgpuVsPytorch": {
         "mae": 3.496064966050338e-7,
         "maxAbsErr": 0.00000286102294921875,
@@ -119,21 +119,21 @@
       "label": null,
       "eta": 0,
       "timesteps": [999, 946, 894, 841, 789, 736, 684, 631, 578, 526, 473, 421, 368, 315, 263, 210, 158, 105, 53, 0],
-      "elapsedMs": 360.59999999403954,
-      "msPerStep": 18.029999999701978,
+      "elapsedMs": 366.3999999985099,
+      "msPerStep": 18.319999999925493,
       "webgpuVsPytorch": {
-        "mae": 0.000001931595390339439,
-        "maxAbsErr": 0.00011765374802052975,
-        "rmse": 0.000009406309987425771,
-        "maxPixelDiffU8": 0,
-        "meanPixelDiffU8": 0,
-        "exactMatchPixels": 784,
+        "mae": 0.000004459549649143401,
+        "maxAbsErr": 0.00022314488887786865,
+        "rmse": 0.000018548573514843854,
+        "maxPixelDiffU8": 1,
+        "meanPixelDiffU8": 0.0012755102040816326,
+        "exactMatchPixels": 783,
         "totalPixels": 784
       },
       "ortCpuBaseline": {
-        "mae": 4.0271564158706034e-7,
-        "max_abs_err": 0.000009506940841674805,
-        "rmse": 0.0000012098340303140187,
+        "mae": 6.172260179241397e-7,
+        "max_abs_err": 0.00003151595592498779,
+        "rmse": 0.000002518395372658615,
         "max_pixel_diff_u8": 0,
         "mean_pixel_diff_u8": 0,
         "exact_match_pixels": 784,
@@ -147,24 +147,24 @@
       "label": 7,
       "eta": 0,
       "timesteps": [999, 946, 894, 841, 789, 736, 684, 631, 578, 526, 473, 421, 368, 315, 263, 210, 158, 105, 53, 0],
-      "elapsedMs": 363.39999997615814,
-      "msPerStep": 18.169999998807906,
+      "elapsedMs": 363.5,
+      "msPerStep": 18.175,
       "webgpuVsPytorch": {
-        "mae": 6.378888466148352e-7,
-        "maxAbsErr": 0.000016510486602783203,
-        "rmse": 0.000002018917357473568,
+        "mae": 0.0000012369808023415353,
+        "maxAbsErr": 0.00007202289998531342,
+        "rmse": 0.000005060103040010437,
         "maxPixelDiffU8": 0,
         "meanPixelDiffU8": 0,
         "exactMatchPixels": 784,
         "totalPixels": 784
       },
       "ortCpuBaseline": {
-        "mae": 3.2849731018804777e-7,
-        "max_abs_err": 0.000008374452590942383,
-        "rmse": 0.0000010602356133992557,
-        "max_pixel_diff_u8": 1,
-        "mean_pixel_diff_u8": 0.0012755102040816326,
-        "exact_match_pixels": 783,
+        "mae": 2.6284099903375825e-7,
+        "max_abs_err": 0.000007808208465576172,
+        "rmse": 8.309477472629974e-7,
+        "max_pixel_diff_u8": 0,
+        "mean_pixel_diff_u8": 0,
+        "exact_match_pixels": 784,
         "total_pixels": 784
       },
       "refImagePath": "alignment/ref_cond_y7_ddim20.png"
@@ -175,21 +175,21 @@
       "label": null,
       "eta": 0,
       "timesteps": [999, 979, 958, 938, 917, 897, 877, 856, 836, 816, 795, 775, 754, 734, 714, 693, 673, 652, 632, 612, 591, 571, 550, 530, 510, 489, 469, 449, 428, 408, 387, 367, 347, 326, 306, 285, 265, 245, 224, 204, 183, 163, 143, 122, 102, 82, 61, 41, 20, 0],
-      "elapsedMs": 948.5999999940395,
-      "msPerStep": 18.97199999988079,
+      "elapsedMs": 851.2000000029802,
+      "msPerStep": 17.024000000059605,
       "webgpuVsPytorch": {
-        "mae": 5.736935180516875e-7,
-        "maxAbsErr": 0.00003597140312194824,
-        "rmse": 0.0000023441642398634166,
+        "mae": 0.000003023522961540243,
+        "maxAbsErr": 0.00023537874221801758,
+        "rmse": 0.000016635216144769606,
         "maxPixelDiffU8": 0,
         "meanPixelDiffU8": 0,
         "exactMatchPixels": 784,
         "totalPixels": 784
       },
       "ortCpuBaseline": {
-        "mae": 3.140445855655232e-7,
-        "max_abs_err": 0.000010192394256591797,
-        "rmse": 9.736661196247358e-7,
+        "mae": 6.961916146885451e-7,
+        "max_abs_err": 0.00005257129669189453,
+        "rmse": 0.000003836809839104169,
         "max_pixel_diff_u8": 0,
         "mean_pixel_diff_u8": 0,
         "exact_match_pixels": 784,
@@ -203,21 +203,21 @@
       "label": 7,
       "eta": 0,
       "timesteps": [999, 979, 958, 938, 917, 897, 877, 856, 836, 816, 795, 775, 754, 734, 714, 693, 673, 652, 632, 612, 591, 571, 550, 530, 510, 489, 469, 449, 428, 408, 387, 367, 347, 326, 306, 285, 265, 245, 224, 204, 183, 163, 143, 122, 102, 82, 61, 41, 20, 0],
-      "elapsedMs": 1046.5999999940395,
-      "msPerStep": 20.93199999988079,
+      "elapsedMs": 822.6000000014901,
+      "msPerStep": 16.452000000029802,
       "webgpuVsPytorch": {
-        "mae": 1.9286217510092016e-7,
-        "maxAbsErr": 0.0000029206275939941406,
-        "rmse": 3.8541177177241737e-7,
+        "mae": 5.151859094977987e-7,
+        "maxAbsErr": 0.000027507543563842773,
+        "rmse": 0.0000021408148212781167,
         "maxPixelDiffU8": 0,
         "meanPixelDiffU8": 0,
         "exactMatchPixels": 784,
         "totalPixels": 784
       },
       "ortCpuBaseline": {
-        "mae": 3.5090191403822025e-7,
-        "max_abs_err": 0.000017881393432617188,
-        "rmse": 0.0000013924919497862968,
+        "mae": 2.0478524229660327e-7,
+        "max_abs_err": 0.000008478760719299316,
+        "rmse": 7.525172298103711e-7,
         "max_pixel_diff_u8": 0,
         "mean_pixel_diff_u8": 0,
         "exact_match_pixels": 784,
@@ -227,4 +227,3 @@
     }
   }
 }
-

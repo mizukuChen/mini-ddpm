@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-11-29T23:00:54",
+  "exported_at": "2026-11-30T17:18:38",
   "versions": {
     "torch": "2.15.0+cpu",
     "onnx": "1.23.2",
@@ -14,13 +14,16 @@
       1.0
     ],
     "timestep_indexing": "0-indexed [0, T-1]",
-    "ddim_clip_x0": true
+    "ddim_clip_x0": {
+      "unconditional": true,
+      "conditional": false
+    }
   },
   "models": {
     "unconditional": {
       "path": "models/unet_uncond.onnx",
       "source_checkpoint": "../mini-ddpm-mnist/model/ddpm_mnist.pt",
-      "weight_key": "model_state_dict",
+      "weight_key": "ema_state_dict.ema_model",
       "num_params": 4131201,
       "config": {
         "in_channels": 1,
@@ -93,9 +96,9 @@
           "timesteps": [
             999
           ],
-          "mae": 2.905560125197683e-07,
-          "max_abs_err": 1.9073486328125e-06,
-          "rmse": 4.1000723591880023e-07
+          "mae": 2.95962939960692e-07,
+          "max_abs_err": 2.1457672119140625e-06,
+          "rmse": 4.239713903889718e-07
         },
         "batch_4": {
           "timesteps": [
@@ -104,9 +107,9 @@
             750,
             999
           ],
-          "mae": 4.0869917010779167e-07,
+          "mae": 4.1496102256838193e-07,
           "max_abs_err": 6.67572021484375e-06,
-          "rmse": 6.30549124316006e-07
+          "rmse": 6.336077219531863e-07
         }
       }
     },

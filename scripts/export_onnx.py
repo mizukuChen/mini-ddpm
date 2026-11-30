@@ -69,7 +69,7 @@ def patch_attention_for_onnx(model: torch.nn.Module) -> None:
         model.mid_attn.forward = MethodType(_explicit_attention_forward, model.mid_attn)
 
 
-def load_uncond_model(ckpt_path: Path) -> tuple[torch.nn.Module, dict]:
+def load_uncond_model(ckpt_path: Path) -> tuple[torch.nn.Module, dict, str]:
     unet_mod = load_module_from_path("uncond_unet", UNCOND_PROJECT_DIR / "core" / "unet.py")
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     cfg = ckpt["config"]
@@ -79,9 +79,14 @@ def load_uncond_model(ckpt_path: Path) -> tuple[torch.nn.Module, dict]:
         base_channels=cfg["base_channels"],
         time_dim=cfg["time_dim"],
     )
-    model.load_state_dict(ckpt["model_state_dict"])
+    if "ema_state_dict" in ckpt and isinstance(ckpt["ema_state_dict"], dict) and "ema_model" in ckpt["ema_state_dict"]:
+        model.load_state_dict(ckpt["ema_state_dict"]["ema_model"])
+        weight_tag = "ema_state_dict.ema_model"
+    else:
+        model.load_state_dict(ckpt["model_state_dict"])
+        weight_tag = "model_state_dict"
     model.eval()
-    return model, cfg
+    return model, cfg, weight_tag
 
 
 def load_cond_model(ckpt_path: Path) -> tuple[torch.nn.Module, dict, str]:
@@ -233,11 +238,11 @@ def main() -> None:
     cond_onnx = OUT_MODELS_DIR / "unet_cond.onnx"
 
     print(f"[1/4] Loading unconditional checkpoint: {uncond_ckpt}")
-    uncond_ref, uncond_cfg = load_uncond_model(uncond_ckpt)
-    uncond_export, _ = load_uncond_model(uncond_ckpt)
+    uncond_ref, uncond_cfg, uncond_weight_tag = load_uncond_model(uncond_ckpt)
+    uncond_export, _, _ = load_uncond_model(uncond_ckpt)
     patch_attention_for_onnx(uncond_export)
 
-    print(f"[2/4] Exporting unconditional ONNX -> {uncond_onnx}")
+    print(f"[2/4] Exporting unconditional ONNX ({uncond_weight_tag}) -> {uncond_onnx}")
     export_single_file_onnx(
         model=uncond_export,
         dummy_inputs=(
@@ -303,13 +308,16 @@ def main() -> None:
             "beta_end": float(uncond_cfg.get("beta_end", 0.02)),
             "data_range": [-1.0, 1.0],
             "timestep_indexing": "0-indexed [0, T-1]",
-            "ddim_clip_x0": True,
+            "ddim_clip_x0": {
+                "unconditional": True,
+                "conditional": False,
+            },
         },
         "models": {
             "unconditional": {
                 "path": "models/unet_uncond.onnx",
                 "source_checkpoint": "../mini-ddpm-mnist/model/ddpm_mnist.pt",
-                "weight_key": "model_state_dict",
+                "weight_key": uncond_weight_tag,
                 "num_params": sum(p.numel() for p in uncond_ref.parameters()),
                 "config": uncond_cfg,
                 **uncond_io,

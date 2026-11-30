@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T23:05:57",
+  "generated_at": "2026-11-30T17:18:46",
   "seed": 2026,
   "shape": [
     1,
@@ -18,6 +18,7 @@
       1.0
     ]
   },
+  "uncond_weight_tag": "ema_state_dict.ema_model",
   "cond_weight_tag": "ema_model",
   "single_step": {
     "unconditional": {
@@ -25,9 +26,9 @@
       "label": null,
       "ref_tensor_path": "alignment/ref_uncond_step_t999.bin",
       "pytorch_vs_ort_cpu": {
-        "mae": 2.905560125197683e-07,
-        "max_abs_err": 1.9073486328125e-06,
-        "rmse": 4.1000723591880023e-07
+        "mae": 2.95962939960692e-07,
+        "max_abs_err": 2.1457672119140625e-06,
+        "rmse": 4.239713903889718e-07
       }
     },
     "conditional": {
@@ -73,9 +74,9 @@
       "ref_tensor_path": "alignment/ref_uncond_ddim20.bin",
       "ref_image_path": "alignment/ref_uncond_ddim20.png",
       "pytorch_vs_ort_cpu": {
-        "mae": 4.0271564158706034e-07,
-        "max_abs_err": 9.506940841674805e-06,
-        "rmse": 1.2098340303140187e-06,
+        "mae": 6.172260179241397e-07,
+        "max_abs_err": 3.151595592498779e-05,
+        "rmse": 2.518395372658615e-06,
         "max_pixel_diff_u8": 0,
         "mean_pixel_diff_u8": 0.0,
         "exact_match_pixels": 784,
@@ -86,7 +87,7 @@
       "mode": "conditional",
       "steps": 20,
       "eta": 0.0,
-      "clip_x0": true,
+      "clip_x0": false,
       "label": 7,
       "timesteps": [
         999,
@@ -113,12 +114,12 @@
       "ref_tensor_path": "alignment/ref_cond_y7_ddim20.bin",
       "ref_image_path": "alignment/ref_cond_y7_ddim20.png",
       "pytorch_vs_ort_cpu": {
-        "mae": 3.2849731018804777e-07,
-        "max_abs_err": 8.374452590942383e-06,
-        "rmse": 1.0602356133992557e-06,
-        "max_pixel_diff_u8": 1,
-        "mean_pixel_diff_u8": 0.0012755102040816326,
-        "exact_match_pixels": 783,
+        "mae": 2.6284099903375825e-07,
+        "max_abs_err": 7.808208465576172e-06,
+        "rmse": 8.309477472629974e-07,
+        "max_pixel_diff_u8": 0,
+        "mean_pixel_diff_u8": 0.0,
+        "exact_match_pixels": 784,
         "total_pixels": 784
       }
     },
@@ -183,9 +184,9 @@
       "ref_tensor_path": "alignment/ref_uncond_ddim50.bin",
       "ref_image_path": "alignment/ref_uncond_ddim50.png",
       "pytorch_vs_ort_cpu": {
-        "mae": 3.140445855655232e-07,
-        "max_abs_err": 1.0192394256591797e-05,
-        "rmse": 9.736661196247358e-07,
+        "mae": 6.961916146885451e-07,
+        "max_abs_err": 5.257129669189453e-05,
+        "rmse": 3.836809839104169e-06,
         "max_pixel_diff_u8": 0,
         "mean_pixel_diff_u8": 0.0,
         "exact_match_pixels": 784,
@@ -196,7 +197,7 @@
       "mode": "conditional",
       "steps": 50,
       "eta": 0.0,
-      "clip_x0": true,
+      "clip_x0": false,
       "label": 7,
       "timesteps": [
         999,
@@ -253,9 +254,9 @@
       "ref_tensor_path": "alignment/ref_cond_y7_ddim50.bin",
       "ref_image_path": "alignment/ref_cond_y7_ddim50.png",
       "pytorch_vs_ort_cpu": {
-        "mae": 3.5090191403822025e-07,
-        "max_abs_err": 1.7881393432617188e-05,
-        "rmse": 1.3924919497862968e-06,
+        "mae": 2.0478524229660327e-07,
+        "max_abs_err": 8.478760719299316e-06,
+        "rmse": 7.525172298103711e-07,
         "max_pixel_diff_u8": 0,
         "mean_pixel_diff_u8": 0.0,
         "exact_match_pixels": 784,

@@ -83,7 +83,7 @@ function updateTimestepsPreview() {
 
 function updateModelMetrics(mode) {
   const stats = runner.loadStats[mode];
-  const label = mode === "conditional" ? "条件 U-Net (EMA)" : "无条件 U-Net";
+  const label = mode === "conditional" ? "条件 U-Net (EMA)" : "无条件 U-Net (EMA)";
   if (!stats) {
     els.metricModelState.textContent = `${label} · 未加载`;
     els.metricFirstLoad.textContent = "尚未加载";
@@ -151,6 +151,7 @@ async function handleGenerate() {
 
     els.statusText.textContent = `正在使用 WebGPU 执行 DDIM 采样（${state.steps} 步, η=0）...`;
 
+    const clipX0 = state.mode === "unconditional";
     const { x0, totalMs } = await runDdimSampling({
       predictNoise: (x, tCurr, label, batchSize) =>
         runner.runStep(state.mode, x, tCurr, label, batchSize),
@@ -159,7 +160,7 @@ async function handleGenerate() {
       timesteps,
       schedule,
       label: state.mode === "conditional" ? state.digit : null,
-      clipX0: true,
+      clipX0,
       onProgress: ({ step, totalSteps, tCurr, currentX, predX0 }) => {
         const pct = Math.round((step / totalSteps) * 100);
         els.progressBar.style.width = `${pct}%`;
