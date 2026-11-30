@@ -1,19 +1,20 @@
 # Mini-DDPM WebGPU
 
-将从零训练的 MNIST 无条件 DDPM（题目 1）与类别条件 DDPM（题目 2）导出为 ONNX，并通过 **JavaScript + ONNX Runtime Web (WebGPU)** 部署为纯静态网页应用，全部推理均在用户浏览器本地 GPU 内执行。
+将从零训练的 MNIST [无条件 DDPM](https://github.com/mizukuChen/mini-ddpm-mnist) 与 [类别条件 DDPM](https://github.com/mizukuChen/mini-ddpm-conditional) 导出为 ONNX，并通过 **JavaScript + ONNX Runtime Web (WebGPU)** 部署为纯静态网页应用，全部推理均在用户浏览器本地 GPU 内执行。
 
-- **GitHub Pages 地址**：`https://mizukuChen.github.io/mini-ddpm/`
+- **在线演示（GitHub Pages）**：https://mizukuChen.github.io/mini-ddpm/
+- **前置训练仓库**：[mizukuChen/mini-ddpm-mnist](https://github.com/mizukuChen/mini-ddpm-mnist)（无条件）、[mizukuChen/mini-ddpm-conditional](https://github.com/mizukuChen/mini-ddpm-conditional)（类别条件）
 - **详细测试记录**：见 [TEST_REPORT.md](./TEST_REPORT.md)
 
 ---
 
-## 功能特性
+## 功能介绍
 
-- **双模式生成**：支持**无条件生成**与**条件指定数字 0–9 生成**（加载训练好的 `ema_model` 权重）。
-- **纯 JS DDIM（$\eta=0$）采样器**：严格保留训练时的线性噪声调度（$T=1000,\ \beta_1=10^{-4},\ \beta_T=0.02$）、$[-1, 1]$ 数据范围、0-indexed 时间步约定与 `clip_x0=True`，支持 **10 / 20 / 50 / 200 步**切换。
+- **双模式生成**：支持**无条件生成**与**条件指定数字 0–9 生成**。
+- **纯 JS DDIM（$\eta=0$）采样器**：噪声调度、数据范围与时间步约定均与前两题的 PyTorch 训练代码保持一致，支持 **10 / 20 / 50 / 200 步**切换。
 - **固定种子与实时预览**：内置 Mulberry32 + Box-Muller 可复现高斯噪声生成器，实时显示每步去噪状态 $x_t$ 与反推干净图 $\hat{x}_0$。
 - **性能与环境诊断**：分别统计首次模型加载耗时（下载 + WebGPU 初始化编译）与加载后的生成耗时；浏览器不支持或未启用 WebGPU 时展示具体诊断提示。
-- **内置跨端数值对齐面板**：读取与 Python 共享的二进制初始噪声 `alignment/x_T.bin`，在网页内一键校验单步 U-Net 预测及完整 20/50 步 DDIM 采样与 PyTorch 参考输出的误差，并支持导出测试 JSON。
+- **内置跨端数值对齐面板**：读取与 Python 共享的二进制初始噪声，在网页内一键校验单步 U-Net 预测及完整 20/50 步 DDIM 采样与 PyTorch 参考输出的误差，并支持导出测试 JSON。
 
 ---
 
@@ -37,13 +38,13 @@ mini-ddpm-web/
 │   ├── x_T.bin                          # Python 与网页共享的初始噪声 (1,1,28,28) float32 LE
 │   ├── ref_*.bin / ref_*.png            # PyTorch 单步与完整 DDIM (20/50 步) 参考张量与图像
 │   ├── alignment_manifest.json          # 对齐测试配置与 Python ORT-CPU 基线误差
-│   └── webgpu_test_result.json          # Edge WebGPU 实测对齐与耗时归档
+│   └── webgpu_test_result.json          # Edge WebGPU 实测对齐与耗时
 ├── scripts/
 │   ├── export_onnx.py                   # PyTorch -> ONNX 导出与 Python 端一致性验证脚本
 │   ├── generate_alignment_fixtures.py   # 跨端对齐基准包生成脚本
-│   └── serve.mjs                        # 本地静态测试服务器（正确设置 ES Module MIME 类型）
+│   └── serve.mjs                        # 本地静态测试服务器
 ├── README.md                            # 项目与部署说明
-└── TEST_REPORT.md                       # 1–2 页测试记录报告
+└── TEST_REPORT.md                       # 测试记录报告
 ```
 
 ---
@@ -61,7 +62,7 @@ mini-ddpm-web/
 
 ### 1. 重新导出 ONNX 与跨端对齐基准（可选）
 
-仓库已包含导出好的 `.onnx` 模型和 `alignment/` 基准文件。如需从题目 1/2 权重重新导出：
+仓库已包含导出好的 `.onnx` 模型和 `alignment/` 基准文件。如需从前序权重重新导出，请先将 [mini-ddpm-mnist](https://github.com/mizukuChen/mini-ddpm-mnist) 与 [mini-ddpm-conditional](https://github.com/mizukuChen/mini-ddpm-conditional) 克隆至同级目录，再运行：
 
 ```bash
 conda activate mini-ddpm
@@ -82,22 +83,22 @@ node scripts/serve.mjs
 
 ---
 
-## 部署到 GitHub Pages（`mizukuChen.github.io/mini-ddpm/`）
+## 部署到 GitHub Pages
 
 本项目采用**零构建纯静态结构**，所有静态资源均使用相对路径（`./models/...`、`./alignment/...`、`./src/...`），可直接发布到仓库子路径 `/mini-ddpm/`：
 
-1. 在 GitHub 上新建公开仓库，仓库名严格设为 **`mini-ddpm`**（对应 `https://github.com/mizukuChen/mini-ddpm`）。
+1. 在 GitHub 上新建公开仓库，例如仓库名设为 **`mini-ddpm`**（对应 `https://github.com/<username>/mini-ddpm`）。
 2. 在本目录初始化并推送代码：
    ```bash
    git init -b main
    git add .
    git commit -m "Deploy Mini-DDPM WebGPU app"
-   git remote add origin https://github.com/mizukuChen/mini-ddpm.git
+   git remote add origin https://github.com/<username>/mini-ddpm.git
    git push -u origin main
    ```
    > 说明：`models/unet_uncond.onnx`（15.80 MB）与 `models/unet_cond.onnx`（16.06 MB）均远小于 GitHub 单文件 100 MB 限制，无需 Git LFS 即可直接托管。
 3. 打开 GitHub 仓库页面，进入 **Settings → Pages**：
    - **Source**：选择 `Deploy from a branch`
    - **Branch**：选择 `main`，目录选择 `/ (root)`，点击 **Save**。
-4. 等待约 1–2 分钟部署完成，即可在 **`https://mizukuChen.github.io/mini-ddpm/`** 打开网页运行 WebGPU 推理。
+4. 等待约 1–2 分钟部署完成，即可在 **`https://<username>.github.io/mini-ddpm/`** 打开网页运行 WebGPU 推理。
 
