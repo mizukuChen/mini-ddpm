@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini-DDPM WebGPU — 浏览器端手写数字扩散生成</title>
+    <link rel="stylesheet" href="./style.css" />
+    <!-- ONNX Runtime Web with WebGPU Execution Provider -->
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
+  </head>
+  <body>
+    <div class="page-wrap">
+      <header class="hero">
+        <div>
+          <h1>Mini-DDPM WebGPU</h1>
+          <p>
+            在浏览器本地使用 WebGPU + ONNX Runtime Web 运行 DDIM（η=0）去噪采样，支持无条件生成与指定数字 0–9。
+          </p>
+        </div>
+        <div class="hero-tags">
+          <span class="tag">MNIST 28×28</span>
+          <span class="tag">Linear Schedule T=1000</span>
+          <span class="tag">DDIM η=0</span>
+          <span class="tag">ONNX Runtime WebGPU</span>
+        </div>
+      </header>
+
+      <div id="webgpu-banner" class="banner">
+        <span id="webgpu-badge" class="badge">正在检测 WebGPU...</span>
+        <span id="webgpu-detail">正在检查浏览器 WebGPU 支持与 GPU 适配器...</span>
+      </div>
+
+      <main class="main-grid">
+        <!-- Left Controls -->
+        <section class="card">
+          <h2>生成配置</h2>
+
+          <div class="control-group">
+            <span class="control-label">生成模式</span>
+            <div class="radio-row">
+              <label class="radio-card">
+                <input type="radio" name="mode" value="conditional" checked />
+                <span>条件生成 (0–9)</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="mode" value="unconditional" />
+                <span>无条件生成</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="digit-section" class="control-group">
+            <span class="control-label">目标数字（条件模式）</span>
+            <div class="digit-grid">
+              <button type="button" class="digit-btn" data-digit="0">0</button>
+              <button type="button" class="digit-btn" data-digit="1">1</button>
+              <button type="button" class="digit-btn" data-digit="2">2</button>
+              <button type="button" class="digit-btn" data-digit="3">3</button>
+              <button type="button" class="digit-btn" data-digit="4">4</button>
+              <button type="button" class="digit-btn" data-digit="5">5</button>
+              <button type="button" class="digit-btn" data-digit="6">6</button>
+              <button type="button" class="digit-btn active" data-digit="7">7</button>
+              <button type="button" class="digit-btn" data-digit="8">8</button>
+              <button type="button" class="digit-btn" data-digit="9">9</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">DDIM 采样步数（η = 0）</span>
+            <div class="step-row">
+              <button type="button" class="step-btn" data-steps="10">10</button>
+              <button type="button" class="step-btn active" data-steps="20">20</button>
+              <button type="button" class="step-btn" data-steps="50">50</button>
+              <button type="button" class="step-btn" data-steps="200">200</button>
+            </div>
+            <div id="timesteps-preview" class="hint-text"></div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="seed-input">固定种子（浏览器内可复现）</label>
+            <div class="seed-row">
+              <input id="seed-input" type="number" value="2026" step="1" />
+              <button id="random-seed-btn" type="button" class="btn">随机种子</button>
+            </div>
+            <div class="hint-text">
+              说明：JS 端采用 Mulberry32 + Box-Muller 生成标准高斯噪声，同一种子在浏览器内严格可复现；跨语言与 Python 对齐请使用下方“跨端对齐测试”（读取同一份二进制 x_T）。
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="preload-btn" type="button" class="btn" disabled>仅加载模型</button>
+            <button id="generate-btn" type="button" class="btn btn-primary" disabled>
+              开始 WebGPU 生成
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Output & Metrics -->
+        <section class="card">
+          <h2>生成结果与性能记录</h2>
+
+          <div class="canvas-stage">
+            <div class="canvas-panel">
+              <div class="canvas-panel-title">当前状态 x_t / 最终生成图</div>
+              <canvas id="output-canvas" class="pixel-canvas"></canvas>
+            </div>
+            <div class="canvas-panel">
+              <div class="canvas-panel-title">单步反推干净图 x̂₀</div>
+              <canvas id="preview-x0-canvas" class="pixel-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-head">
+              <span id="status-text">等待开始生成...</span>
+              <span id="progress-label">0 / 20</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-bar" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-k">模型状态</div>
+              <div id="metric-model-state" class="metric-v">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-k">首次模型加载耗时</div>
+              <div id="metric-first-load" class="metric-v">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-k">加载后生成耗时</div>
+              <div id="metric-gen-time" class="metric-v">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-k">平均单步耗时</div>
+              <div id="metric-step-time" class="metric-v">—</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>模式</th>
+                  <th>步数</th>
+                  <th>种子</th>
+                  <th>模型加载耗时</th>
+                  <th>生成耗时</th>
+                  <th>单步均值</th>
+                </tr>
+              </thead>
+              <tbody id="history-body">
+                <tr class="empty-row">
+                  <td colspan="6">点击“开始 WebGPU 生成”后将自动记录每次耗时</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- Cross-platform Alignment Test Section -->
+      <section class="card section-card">
+        <div class="section-head">
+          <div>
+            <h2>跨端数值对齐测试（Python PyTorch vs 浏览器 WebGPU）</h2>
+            <p class="hint-text" style="margin: 4px 0 0">
+              读取与 Python 完全相同的初始噪声张量 <code>alignment/x_T.bin</code>，固定标签 <code>y=7</code>、权重与时间步序列（η=0），依次验证单步 U-Net 预测误差与完整 DDIM 采样最终张量/图像误差。
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <button id="run-align-btn" type="button" class="btn btn-primary" disabled>
+              运行跨端对齐测试
+            </button>
+            <button id="export-align-btn" type="button" class="btn" disabled>
+              导出测试 JSON
+            </button>
+          </div>
+        </div>
+
+        <div id="align-status" class="hint-text" style="margin-bottom: 12px">
+          尚未运行对齐测试。
+        </div>
+
+        <h3 style="margin: 12px 0 8px; font-size: 0.96rem">1. 单步 U-Net 预测误差（t = 999）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>模型</th>
+                <th>时间步 t</th>
+                <th>MAE (平均绝对误差)</th>
+                <th>MaxAE (最大绝对误差)</th>
+                <th>RMSE</th>
+                <th>WebGPU 单步耗时</th>
+              </tr>
+            </thead>
+            <tbody id="align-single-body">
+              <tr class="empty-row">
+                <td colspan="6">点击“运行跨端对齐测试”开始校验</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin: 16px 0 8px; font-size: 0.96rem">2. 完整 DDIM 采样最终张量与图像误差（η = 0）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>测试配置</th>
+                <th>MAE</th>
+                <th>MaxAE</th>
+                <th>8-bit 像素最大差值</th>
+                <th>WebGPU 采样耗时</th>
+              </tr>
+            </thead>
+            <tbody id="align-full-body">
+              <tr class="empty-row">
+                <td colspan="5">点击“运行跨端对齐测试”开始校验</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="align-visual-grid" class="align-visual-grid"></div>
+      </section>
+
+      <footer>
+        Mini-DDPM WebGPU · 全部模型推理均在本地浏览器 WebGPU 中执行，无任何后端服务器。
+      </footer>
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
+

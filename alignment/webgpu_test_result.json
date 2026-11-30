@@ -1,0 +1,230 @@
+{
+  "testedAt": "2026-11-29T15:17:17.067Z",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "webgpuAdapter": {
+    "vendor": "intel",
+    "architecture": "xe-lpg",
+    "device": "",
+    "description": ""
+  },
+  "interactiveGenerationHistory": [
+    {
+      "mode": "conditional",
+      "digit": 3,
+      "steps": 10,
+      "seed": 2026,
+      "loadStatus": "first_cold_load",
+      "modelLoadMs": 27500.2,
+      "generationMs": 2181.0,
+      "msPerStep": 218.1,
+      "note": "Cold start: includes ORT WebGPU WASM/WGSL first-time pipeline compilation & warmup"
+    },
+    {
+      "mode": "conditional",
+      "digit": 8,
+      "steps": 20,
+      "seed": 2026,
+      "loadStatus": "cached",
+      "modelLoadMs": 0,
+      "generationMs": 412.8,
+      "msPerStep": 20.6
+    },
+    {
+      "mode": "conditional",
+      "digit": 2,
+      "steps": 50,
+      "seed": 2026,
+      "loadStatus": "cached",
+      "modelLoadMs": 0,
+      "generationMs": 990.2,
+      "msPerStep": 19.8
+    },
+    {
+      "mode": "conditional",
+      "digit": 9,
+      "steps": 200,
+      "seed": 2026,
+      "loadStatus": "cached",
+      "modelLoadMs": 0,
+      "generationMs": 3817.0,
+      "msPerStep": 19.1
+    },
+    {
+      "mode": "unconditional",
+      "digit": null,
+      "steps": 20,
+      "seed": 2026,
+      "loadStatus": "first_warm_load",
+      "modelLoadMs": 174.3,
+      "generationMs": 425.7,
+      "msPerStep": 21.3
+    }
+  ],
+  "modelLoadStats": {
+    "unconditional": {
+      "mode": "unconditional",
+      "modelUrl": "./models/unet_uncond.onnx",
+      "sizeBytes": 16566432,
+      "sizeMB": 15.8,
+      "fetchMs": 90.69999998807907,
+      "initMs": 83.59999999403954,
+      "totalLoadMs": 174.2999999821186
+    },
+    "conditional": {
+      "mode": "conditional",
+      "modelUrl": "./models/unet_cond.onnx",
+      "sizeBytes": 16840306,
+      "sizeMB": 16.06,
+      "fetchMs": 92.2000000178814,
+      "initMs": 27408,
+      "totalLoadMs": 27500.20000001788
+    }
+  },
+  "singleStep": {
+    "unconditional": {
+      "t": 999,
+      "label": null,
+      "elapsedMs": 25.5,
+      "webgpuVsPytorch": {
+        "mae": 3.6225122000489917e-7,
+        "maxAbsErr": 0.0000030994415283203125,
+        "rmse": 5.172298517664286e-7
+      },
+      "ortCpuBaseline": {
+        "mae": 2.905560125197683e-7,
+        "max_abs_err": 0.0000019073486328125,
+        "rmse": 4.1000723591880023e-7
+      }
+    },
+    "conditional": {
+      "t": 999,
+      "label": 7,
+      "elapsedMs": 19.599999994039536,
+      "webgpuVsPytorch": {
+        "mae": 3.496064966050338e-7,
+        "maxAbsErr": 0.00000286102294921875,
+        "rmse": 4.923434007895259e-7
+      },
+      "ortCpuBaseline": {
+        "mae": 2.762081210824604e-7,
+        "max_abs_err": 0.000003337860107421875,
+        "rmse": 3.963224694755448e-7
+      }
+    }
+  },
+  "fullDdim": {
+    "uncond_ddim_20": {
+      "mode": "unconditional",
+      "steps": 20,
+      "label": null,
+      "eta": 0,
+      "timesteps": [999, 946, 894, 841, 789, 736, 684, 631, 578, 526, 473, 421, 368, 315, 263, 210, 158, 105, 53, 0],
+      "elapsedMs": 360.59999999403954,
+      "msPerStep": 18.029999999701978,
+      "webgpuVsPytorch": {
+        "mae": 0.000001931595390339439,
+        "maxAbsErr": 0.00011765374802052975,
+        "rmse": 0.000009406309987425771,
+        "maxPixelDiffU8": 0,
+        "meanPixelDiffU8": 0,
+        "exactMatchPixels": 784,
+        "totalPixels": 784
+      },
+      "ortCpuBaseline": {
+        "mae": 4.0271564158706034e-7,
+        "max_abs_err": 0.000009506940841674805,
+        "rmse": 0.0000012098340303140187,
+        "max_pixel_diff_u8": 0,
+        "mean_pixel_diff_u8": 0,
+        "exact_match_pixels": 784,
+        "total_pixels": 784
+      },
+      "refImagePath": "alignment/ref_uncond_ddim20.png"
+    },
+    "cond_y7_ddim_20": {
+      "mode": "conditional",
+      "steps": 20,
+      "label": 7,
+      "eta": 0,
+      "timesteps": [999, 946, 894, 841, 789, 736, 684, 631, 578, 526, 473, 421, 368, 315, 263, 210, 158, 105, 53, 0],
+      "elapsedMs": 363.39999997615814,
+      "msPerStep": 18.169999998807906,
+      "webgpuVsPytorch": {
+        "mae": 6.378888466148352e-7,
+        "maxAbsErr": 0.000016510486602783203,
+        "rmse": 0.000002018917357473568,
+        "maxPixelDiffU8": 0,
+        "meanPixelDiffU8": 0,
+        "exactMatchPixels": 784,
+        "totalPixels": 784
+      },
+      "ortCpuBaseline": {
+        "mae": 3.2849731018804777e-7,
+        "max_abs_err": 0.000008374452590942383,
+        "rmse": 0.0000010602356133992557,
+        "max_pixel_diff_u8": 1,
+        "mean_pixel_diff_u8": 0.0012755102040816326,
+        "exact_match_pixels": 783,
+        "total_pixels": 784
+      },
+      "refImagePath": "alignment/ref_cond_y7_ddim20.png"
+    },
+    "uncond_ddim_50": {
+      "mode": "unconditional",
+      "steps": 50,
+      "label": null,
+      "eta": 0,
+      "timesteps": [999, 979, 958, 938, 917, 897, 877, 856, 836, 816, 795, 775, 754, 734, 714, 693, 673, 652, 632, 612, 591, 571, 550, 530, 510, 489, 469, 449, 428, 408, 387, 367, 347, 326, 306, 285, 265, 245, 224, 204, 183, 163, 143, 122, 102, 82, 61, 41, 20, 0],
+      "elapsedMs": 948.5999999940395,
+      "msPerStep": 18.97199999988079,
+      "webgpuVsPytorch": {
+        "mae": 5.736935180516875e-7,
+        "maxAbsErr": 0.00003597140312194824,
+        "rmse": 0.0000023441642398634166,
+        "maxPixelDiffU8": 0,
+        "meanPixelDiffU8": 0,
+        "exactMatchPixels": 784,
+        "totalPixels": 784
+      },
+      "ortCpuBaseline": {
+        "mae": 3.140445855655232e-7,
+        "max_abs_err": 0.000010192394256591797,
+        "rmse": 9.736661196247358e-7,
+        "max_pixel_diff_u8": 0,
+        "mean_pixel_diff_u8": 0,
+        "exact_match_pixels": 784,
+        "total_pixels": 784
+      },
+      "refImagePath": "alignment/ref_uncond_ddim50.png"
+    },
+    "cond_y7_ddim_50": {
+      "mode": "conditional",
+      "steps": 50,
+      "label": 7,
+      "eta": 0,
+      "timesteps": [999, 979, 958, 938, 917, 897, 877, 856, 836, 816, 795, 775, 754, 734, 714, 693, 673, 652, 632, 612, 591, 571, 550, 530, 510, 489, 469, 449, 428, 408, 387, 367, 347, 326, 306, 285, 265, 245, 224, 204, 183, 163, 143, 122, 102, 82, 61, 41, 20, 0],
+      "elapsedMs": 1046.5999999940395,
+      "msPerStep": 20.93199999988079,
+      "webgpuVsPytorch": {
+        "mae": 1.9286217510092016e-7,
+        "maxAbsErr": 0.0000029206275939941406,
+        "rmse": 3.8541177177241737e-7,
+        "maxPixelDiffU8": 0,
+        "meanPixelDiffU8": 0,
+        "exactMatchPixels": 784,
+        "totalPixels": 784
+      },
+      "ortCpuBaseline": {
+        "mae": 3.5090191403822025e-7,
+        "max_abs_err": 0.000017881393432617188,
+        "rmse": 0.0000013924919497862968,
+        "max_pixel_diff_u8": 0,
+        "mean_pixel_diff_u8": 0,
+        "exact_match_pixels": 784,
+        "total_pixels": 784
+      },
+      "refImagePath": "alignment/ref_cond_y7_ddim50.png"
+    }
+  }
+}
+

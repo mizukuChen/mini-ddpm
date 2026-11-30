@@ -1,0 +1,221 @@
+{
+  "exported_at": "2026-11-29T23:00:54",
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0"
+  },
+  "diffusion_schedule": {
+    "timesteps": 1000,
+    "beta_start": 0.0001,
+    "beta_end": 0.02,
+    "data_range": [
+      -1.0,
+      1.0
+    ],
+    "timestep_indexing": "0-indexed [0, T-1]",
+    "ddim_clip_x0": true
+  },
+  "models": {
+    "unconditional": {
+      "path": "models/unet_uncond.onnx",
+      "source_checkpoint": "../mini-ddpm-mnist/model/ddpm_mnist.pt",
+      "weight_key": "model_state_dict",
+      "num_params": 4131201,
+      "config": {
+        "in_channels": 1,
+        "out_channels": 1,
+        "base_channels": 64,
+        "time_dim": 256,
+        "timesteps": 1000,
+        "beta_start": 0.0001,
+        "beta_end": 0.02
+      },
+      "inputs": [
+        {
+          "name": "x_t",
+          "shape": [
+            "batch",
+            1,
+            28,
+            28
+          ],
+          "type": "tensor(float)"
+        },
+        {
+          "name": "t",
+          "shape": [
+            "batch"
+          ],
+          "type": "tensor(int64)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pred_noise",
+          "shape": [
+            "batch",
+            1,
+            28,
+            28
+          ],
+          "type": "tensor(float)"
+        }
+      ],
+      "opset_version": 17,
+      "op_types": [
+        "Add",
+        "Cast",
+        "Concat",
+        "Constant",
+        "Conv",
+        "Cos",
+        "Div",
+        "Gather",
+        "Gemm",
+        "InstanceNormalization",
+        "MatMul",
+        "Mul",
+        "Reshape",
+        "Resize",
+        "Shape",
+        "Sigmoid",
+        "Sin",
+        "Slice",
+        "Softmax",
+        "Transpose",
+        "Unsqueeze"
+      ],
+      "file_size_bytes": 16566432,
+      "file_size_mb": 15.799,
+      "python_ort_verification": {
+        "batch_1": {
+          "timesteps": [
+            999
+          ],
+          "mae": 2.905560125197683e-07,
+          "max_abs_err": 1.9073486328125e-06,
+          "rmse": 4.1000723591880023e-07
+        },
+        "batch_4": {
+          "timesteps": [
+            0,
+            250,
+            750,
+            999
+          ],
+          "mae": 4.0869917010779167e-07,
+          "max_abs_err": 6.67572021484375e-06,
+          "rmse": 6.30549124316006e-07
+        }
+      }
+    },
+    "conditional": {
+      "path": "models/unet_cond.onnx",
+      "source_checkpoint": "../mini-ddpm-conditional/model/ddpm_cond_mnist.pt",
+      "weight_key": "ema_model",
+      "num_params": 4199553,
+      "config": {
+        "in_channels": 1,
+        "out_channels": 1,
+        "base_channels": 64,
+        "time_dim": 256,
+        "num_classes": 10
+      },
+      "inputs": [
+        {
+          "name": "x_t",
+          "shape": [
+            "batch",
+            1,
+            28,
+            28
+          ],
+          "type": "tensor(float)"
+        },
+        {
+          "name": "t",
+          "shape": [
+            "batch"
+          ],
+          "type": "tensor(int64)"
+        },
+        {
+          "name": "y",
+          "shape": [
+            "batch"
+          ],
+          "type": "tensor(int64)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pred_noise",
+          "shape": [
+            "batch",
+            1,
+            28,
+            28
+          ],
+          "type": "tensor(float)"
+        }
+      ],
+      "opset_version": 17,
+      "op_types": [
+        "Add",
+        "Cast",
+        "Concat",
+        "Constant",
+        "Conv",
+        "Cos",
+        "Div",
+        "Gather",
+        "Gemm",
+        "InstanceNormalization",
+        "MatMul",
+        "Mul",
+        "Reshape",
+        "Resize",
+        "Shape",
+        "Sigmoid",
+        "Sin",
+        "Slice",
+        "Softmax",
+        "Transpose",
+        "Unsqueeze"
+      ],
+      "file_size_bytes": 16840306,
+      "file_size_mb": 16.06,
+      "python_ort_verification": {
+        "batch_1": {
+          "timesteps": [
+            999
+          ],
+          "labels": [
+            7
+          ],
+          "mae": 2.762081210824604e-07,
+          "max_abs_err": 3.337860107421875e-06,
+          "rmse": 3.963224694755448e-07
+        },
+        "batch_4": {
+          "timesteps": [
+            0,
+            250,
+            750,
+            999
+          ],
+          "labels": [
+            0,
+            3,
+            7,
+            9
+          ],
+          "mae": 4.38316554172328e-07,
+          "max_abs_err": 4.76837158203125e-06,
+          "rmse": 6.498502991689331e-07
+        }
+      }
+    }
+  }
+}
