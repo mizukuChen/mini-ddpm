@@ -170,7 +170,9 @@ export class CifarOrtRunner {
     const out = await session.run(feeds);
     const outTensor = out[session.outputNames[0]];
     const data = await outTensor.getData();
-    return new Float32Array(data);
+    const copy = new Float32Array(data);
+    if (typeof outTensor.dispose === "function") outTensor.dispose();
+    return copy;
   }
 
   async predictNoiseCfgPair(xFloat32, tInt, classId, nullClassId = 10) {
@@ -189,6 +191,7 @@ export class CifarOrtRunner {
     const outTensor = out[session.outputNames[0]];
     const data = await outTensor.getData();
     const arr = new Float32Array(data);
+    if (typeof outTensor.dispose === "function") outTensor.dispose();
     return {
       epsCond: arr.subarray(0, LATENT_ELEMS),
       epsUncond: arr.subarray(LATENT_ELEMS, LATENT_ELEMS * 2),
@@ -204,6 +207,8 @@ export class CifarOrtRunner {
     const out = await session.run(feeds);
     const outTensor = out[session.outputNames[0]];
     const data = await outTensor.getData();
-    return new Float32Array(data);
+    const copy = new Float32Array(data);
+    if (typeof outTensor.dispose === "function") outTensor.dispose();
+    return copy;
   }
 }

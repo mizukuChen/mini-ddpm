@@ -25,9 +25,9 @@ const els = {
   backendBanner: document.getElementById("backend-banner"),
   backendBadge: document.getElementById("backend-badge"),
   backendDetail: document.getElementById("backend-detail"),
-  classButtons: document.querySelectorAll(".class-btn"),
-  cfgButtons: document.querySelectorAll(".cfg-btn"),
-  stepButtons: document.querySelectorAll(".step-btn"),
+  classButtons: document.querySelectorAll("#class-grid .digit-btn"),
+  cfgButtons: document.querySelectorAll("#cfg-row .cfg-btn"),
+  stepButtons: document.querySelectorAll("#step-row .ddim-step-btn"),
   seedInput: document.getElementById("seed-input"),
   randomSeedBtn: document.getElementById("random-seed-btn"),
   generateBtn: document.getElementById("generate-btn"),
@@ -79,7 +79,9 @@ function updateBackendBanner() {
     els.backendBanner.className = "banner banner-ok";
     els.backendBadge.textContent = "WebGPU 已就绪";
     const info = st.adapterInfo;
-    const hw = info ? [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(" · ") : "默认 GPU 适配器";
+    const hw = info
+      ? [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(" · ")
+      : "默认 GPU 适配器";
     els.backendDetail.textContent = `浏览器内本地 GPU 推理 (${hw})`;
   } else {
     els.backendBanner.className = "banner banner-warn";
@@ -92,7 +94,7 @@ function updateModelMetrics() {
   const u = runner.loadStats.unet;
   const v = runner.loadStats.vae;
   if (!u || !v) {
-    els.metricModelState.textContent = "未加载（首次生成将自动下载 ~55.6 MB）";
+    els.metricModelState.textContent = "未加载";
     els.metricFirstLoad.textContent = "尚未加载";
   } else {
     const totalMb = (parseFloat(u.sizeMB) + parseFloat(v.sizeMB)).toFixed(2);
@@ -132,7 +134,8 @@ async function handleGenerateSingle() {
   if (state.busy) return;
   setBusy(true);
   try {
-    state.seed = Number.parseInt(els.seedInput.value, 10) || 0;
+    const parsedSeed = Number.parseInt(els.seedInput.value, 10);
+    state.seed = Number.isFinite(parsedSeed) ? parsedSeed : 2026;
     await ensureModelsReady();
 
     const cls = CIFAR10_CLASSES[state.classId];
@@ -193,7 +196,8 @@ async function handleGenerateSwitchGrid() {
   if (state.busy) return;
   setBusy(true);
   try {
-    state.seed = Number.parseInt(els.seedInput.value, 10) || 0;
+    const parsedSeed = Number.parseInt(els.seedInput.value, 10);
+    state.seed = Number.isFinite(parsedSeed) ? parsedSeed : 2026;
     await ensureModelsReady();
 
     const cfg = state.cfgScale === 0 ? 2 : state.cfgScale;
@@ -237,7 +241,7 @@ async function handleGenerateSwitchGrid() {
       await new Promise((r) => setTimeout(r, 0));
     }
     const totalMs = performance.now() - tStart;
-    els.statusText.textContent = `10 类切换网格生成完成（seed=${state.seed}, CFG s=${cfg}, ${state.steps} 步, 总耗时 ${fmtMs(totalMs)}）`;
+    els.statusText.textContent = `10 类切换网格完成（seed=${state.seed}, CFG s=${cfg}, ${state.steps} 步, 总耗时 ${fmtMs(totalMs)}）`;
   } catch (err) {
     console.error(err);
     els.statusText.textContent = `出错：${err?.message || String(err)}`;
@@ -298,25 +302,31 @@ async function handleRunAlignment() {
 function bindEvents() {
   els.classButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      const id = Number.parseInt(btn.dataset.classId, 10);
+      if (!Number.isFinite(id)) return;
       els.classButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      state.classId = Number.parseInt(btn.dataset.classId, 10);
+      state.classId = id;
     });
   });
 
   els.cfgButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      const cfg = Number.parseFloat(btn.dataset.cfg);
+      if (!Number.isFinite(cfg)) return;
       els.cfgButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      state.cfgScale = Number.parseFloat(btn.dataset.cfg);
+      state.cfgScale = cfg;
     });
   });
 
   els.stepButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      const steps = Number.parseInt(btn.dataset.steps, 10);
+      if (!Number.isFinite(steps)) return;
       els.stepButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      state.steps = Number.parseInt(btn.dataset.steps, 10);
+      state.steps = steps;
       updateTimestepsPreview();
     });
   });

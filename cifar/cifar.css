@@ -1,4 +1,4 @@
-/* CIFAR-10 Task 8 WebGPU/WASM sub-app styles (extends ../style.css) */
+/* CIFAR-10 Task 8 minimal overrides (reuses ../style.css) */
 
 .top-nav {
   display: flex;
@@ -23,14 +23,12 @@
 .nav-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   padding: 6px 14px;
   border-radius: 9px;
   font-size: 0.86rem;
   font-weight: 600;
   text-decoration: none;
   color: var(--muted);
-  background: transparent;
   border: 1px solid transparent;
   transition: all 0.15s ease;
 }
@@ -63,69 +61,13 @@
   color: #92400e;
 }
 
-.class-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+.cifar-stage {
+  grid-template-columns: 1fr;
 }
 
-.class-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 11px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-alt);
-  color: var(--text);
-  cursor: pointer;
-  font-size: 0.86rem;
-  font-weight: 600;
-  transition: all 0.15s ease;
-}
-
-.class-btn .cls-en {
-  font-weight: 400;
-  font-size: 0.76rem;
-  color: var(--muted);
-}
-
-.class-btn:hover {
-  border-color: var(--accent);
-}
-
-.class-btn.active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.class-btn.active .cls-en {
-  color: var(--accent);
-}
-
-.cfg-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.cifar-canvas-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.cifar-canvas-main {
-  width: 256px;
-  height: 256px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: #0f172a;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+.cifar-canvas {
+  width: 240px;
+  height: 240px;
 }
 
 .switch-grid {
@@ -167,8 +109,15 @@
   color: var(--text);
 }
 
-.align-inline {
-  margin-top: 18px;
+.align-summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.align-body {
+  margin-top: 12px;
 }
 
 .align-result-box {
