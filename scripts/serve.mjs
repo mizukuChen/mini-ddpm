@@ -33,18 +33,21 @@ const server = http.createServer((req, res) => {
   }
 
   fs.stat(filePath, (err, stat) => {
-    if (err || !stat.isFile()) {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Not Found: " + urlPath);
-      return;
-    }
-    const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
-      "Content-Type": MIME[ext] || "application/octet-stream",
-      "Content-Length": stat.size,
-      "Cache-Control": "no-cache",
+    const resolvedPath = !err && stat.isDirectory() ? path.join(filePath, "index.html") : filePath;
+    fs.stat(resolvedPath, (err2, stat2) => {
+      if (err2 || !stat2.isFile()) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("Not Found: " + urlPath);
+        return;
+      }
+      const ext = path.extname(resolvedPath).toLowerCase();
+      res.writeHead(200, {
+        "Content-Type": MIME[ext] || "application/octet-stream",
+        "Content-Length": stat2.size,
+        "Cache-Control": "no-cache",
+      });
+      fs.createReadStream(resolvedPath).pipe(res);
     });
-    fs.createReadStream(filePath).pipe(res);
   });
 });
 

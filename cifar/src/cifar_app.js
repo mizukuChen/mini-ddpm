@@ -1,5 +1,6 @@
 import {
   CIFAR10_CLASSES,
+  IMG_SIZE,
   LATENT_ELEMS,
   computeErrorStats,
   createLinearSchedule,
@@ -12,6 +13,7 @@ import { CifarOrtRunner } from "./cifar_ort_runner.js";
 
 const runner = new CifarOrtRunner();
 const schedule = createLinearSchedule();
+const IMG_ELEMS = 3 * IMG_SIZE * IMG_SIZE;
 
 const state = {
   classId: 6, // frog
@@ -56,12 +58,41 @@ function fmtMs(ms) {
   return `${ms.toFixed(1)} ms`;
 }
 
+function parseStrictSeed(rawValue) {
+  const trimmed = String(rawValue ?? "").trim();
+  if (!/^-?\d+$/.test(trimmed)) {
+    throw new Error(`种子格式无效：请输入整数（例如 2026），当前输入 "${trimmed}" 无法解析。`);
+  }
+  const num = Number(trimmed);
+  if (!Number.isSafeInteger(num)) {
+    throw new Error(`种子超出安全整数范围：${trimmed}`);
+  }
+  return num;
+}
+
 function setBusy(busy) {
   state.busy = busy;
   els.generateBtn.disabled = busy;
   els.switchGridBtn.disabled = busy;
   els.preloadBtn.disabled = busy;
   els.runAlignBtn.disabled = busy;
+  els.randomSeedBtn.disabled = busy;
+  els.seedInput.disabled = busy;
+  els.classButtons.forEach((b) => {
+    b.disabled = busy;
+  });
+  els.cfgButtons.forEach((b) => {
+    b.disabled = busy;
+  });
+  els.stepButtons.forEach((b) => {
+    b.disabled = busy;
+  });
+}
+
+function syncIdleProgress() {
+  if (state.busy) return;
+  els.progressBar.style.width = "0%";
+  els.progressLabel.textContent = `0 / ${state.steps}`;
 }
 
 function updateTimestepsPreview() {
@@ -132,21 +163,37 @@ async function ensureModelsReady() {
 
 async function handleGenerateSingle() {
   if (state.busy) return;
+
+  let seed;
+  try {
+    seed = parseStrictSeed(els.seedInput.value);
+  } catch (err) {
+    els.statusText.textContent = err.message;
+    return;
+  }
+
+  // Snapshot all parameters before locking controls
+  const snap = {
+    classId: state.classId,
+    cfgScale: state.cfgScale,
+    steps: state.steps,
+    seed,
+  };
+  state.seed = snap.seed;
+
   setBusy(true);
   try {
-    const parsedSeed = Number.parseInt(els.seedInput.value, 10);
-    state.seed = Number.isFinite(parsedSeed) ? parsedSeed : 2026;
     await ensureModelsReady();
 
-    const cls = CIFAR10_CLASSES[state.classId];
-    const clsLabel = state.cfgScale === 0 ? "无条件 (∅)" : `${cls.zh} (${cls.en})`;
-    els.outputTitle.textContent = `${clsLabel} · CFG s=${state.cfgScale} · ${state.steps} 步`;
+    const cls = CIFAR10_CLASSES[snap.classId];
+    const clsLabel = snap.cfgScale === 0 ? "无条件 (∅)" : `${cls.zh} (${cls.en})`;
+    els.outputTitle.textContent = `${clsLabel} · CFG s=${snap.cfgScale} · ${snap.steps} 步`;
     els.progressBar.style.width = "0%";
-    els.progressLabel.textContent = `0 / ${state.steps}`;
+    els.progressLabel.textContent = `0 / ${snap.steps}`;
     els.statusText.textContent = `正在生成 ${clsLabel}...`;
 
-    const xT = generateSeededGaussianNoise(LATENT_ELEMS, state.seed);
-    const timesteps = makeDdimTimesteps(state.steps);
+    const xT = generateSeededGaussianNoise(LATENT_ELEMS, snap.seed);
+    const timesteps = makeDdimTimesteps(snap.steps);
 
     const t0 = performance.now();
     const latent = await runLatentCfgDdim({
@@ -154,8 +201,8 @@ async function handleGenerateSingle() {
       xT,
       timesteps,
       schedule,
-      classId: state.classId,
-      cfgScale: state.cfgScale,
+      classId: snap.classId,
+      cfgScale: snap.cfgScale,
       onStep: async ({ stepIndex, totalSteps, t }) => {
         const done = stepIndex + 1;
         els.progressBar.style.width = `${((done / totalSteps) * 100).toFixed(1)}%`;
@@ -179,9 +226,9 @@ async function handleGenerateSingle() {
 
     appendHistoryRow({
       label: clsLabel,
-      cfgScale: state.cfgScale,
-      steps: state.steps,
-      seed: state.seed,
+      cfgScale: snap.cfgScale,
+      steps: snap.steps,
+      seed: snap.seed,
       totalMs: ddimMs + vaeMs,
     });
   } catch (err) {
@@ -194,15 +241,29 @@ async function handleGenerateSingle() {
 
 async function handleGenerateSwitchGrid() {
   if (state.busy) return;
+
+  let seed;
+  try {
+    seed = parseStrictSeed(els.seedInput.value);
+  } catch (err) {
+    els.statusText.textContent = err.message;
+    return;
+  }
+
+  // Snapshot all parameters and preserve cfgScale=0 (unconditional) if chosen
+  const snap = {
+    cfgScale: state.cfgScale,
+    steps: state.steps,
+    seed,
+  };
+  state.seed = snap.seed;
+
   setBusy(true);
   try {
-    const parsedSeed = Number.parseInt(els.seedInput.value, 10);
-    state.seed = Number.isFinite(parsedSeed) ? parsedSeed : 2026;
     await ensureModelsReady();
 
-    const cfg = state.cfgScale === 0 ? 2 : state.cfgScale;
-    const xT = generateSeededGaussianNoise(LATENT_ELEMS, state.seed);
-    const timesteps = makeDdimTimesteps(state.steps);
+    const xT = generateSeededGaussianNoise(LATENT_ELEMS, snap.seed);
+    const timesteps = makeDdimTimesteps(snap.steps);
 
     els.switchGridSection.hidden = false;
     els.switchGridContainer.innerHTML = "";
@@ -224,7 +285,7 @@ async function handleGenerateSwitchGrid() {
     const tStart = performance.now();
     for (let idx = 0; idx < cells.length; idx++) {
       const { cls, canvas } = cells[idx];
-      els.statusText.textContent = `固定噪声 10 类切换 (${idx + 1}/10): ${cls.zh} (${cls.en}), CFG s=${cfg}...`;
+      els.statusText.textContent = `固定噪声 10 类切换 (${idx + 1}/10): ${cls.zh} (${cls.en}), CFG s=${snap.cfgScale}...`;
       els.progressBar.style.width = `${(((idx + 1) / 10) * 100).toFixed(1)}%`;
       els.progressLabel.textContent = `${idx + 1} / 10 类`;
 
@@ -234,20 +295,34 @@ async function handleGenerateSwitchGrid() {
         timesteps,
         schedule,
         classId: cls.id,
-        cfgScale: cfg,
+        cfgScale: snap.cfgScale,
       });
       const img = await runner.decodeLatent(latent);
       renderRgbTensorToCanvas(img, canvas);
       await new Promise((r) => setTimeout(r, 0));
     }
     const totalMs = performance.now() - tStart;
-    els.statusText.textContent = `10 类切换网格完成（seed=${state.seed}, CFG s=${cfg}, ${state.steps} 步, 总耗时 ${fmtMs(totalMs)}）`;
+    els.statusText.textContent = `10 类切换网格完成（seed=${snap.seed}, CFG s=${snap.cfgScale}, ${snap.steps} 步, 总耗时 ${fmtMs(totalMs)}）`;
   } catch (err) {
     console.error(err);
     els.statusText.textContent = `出错：${err?.message || String(err)}`;
   } finally {
     setBusy(false);
   }
+}
+
+async function fetchFloat32Binary(url, expectedLen) {
+  const resp = await fetch(url);
+  if (!resp.ok) {
+    throw new Error(`参考文件加载失败 (HTTP ${resp.status}): ${url}`);
+  }
+  const buf = await resp.arrayBuffer();
+  if (buf.byteLength !== expectedLen * 4) {
+    throw new Error(
+      `参考文件字节长度不匹配 (${url}): 期望 ${expectedLen * 4} 字节，实际 ${buf.byteLength} 字节`
+    );
+  }
+  return new Float32Array(buf);
 }
 
 async function handleRunAlignment() {
@@ -258,13 +333,14 @@ async function handleRunAlignment() {
   try {
     await ensureModelsReady();
     const manifestResp = await fetch("./alignment/alignment_manifest.json");
+    if (!manifestResp.ok) {
+      throw new Error(`对齐清单加载失败 (HTTP ${manifestResp.status})`);
+    }
     const manifest = await manifestResp.json();
-    const [xTBuf, refBuf] = await Promise.all([
-      fetch(`./${manifest.x_T.file}`).then((r) => r.arrayBuffer()),
-      fetch(`./${manifest.ref_cfg2_y6_ddim20.file}`).then((r) => r.arrayBuffer()),
+    const [xT, refImg] = await Promise.all([
+      fetchFloat32Binary(`./${manifest.x_T.file}`, LATENT_ELEMS),
+      fetchFloat32Binary(`./${manifest.ref_cfg2_y6_ddim20.file}`, IMG_ELEMS),
     ]);
-    const xT = new Float32Array(xTBuf);
-    const refImg = new Float32Array(refBuf);
     const timesteps = makeDdimTimesteps(20);
 
     const t0 = performance.now();
@@ -279,10 +355,17 @@ async function handleRunAlignment() {
     const actualImg = await runner.decodeLatent(latent);
     const elapsed = performance.now() - t0;
 
+    if (actualImg.length !== refImg.length) {
+      throw new Error(`输出张量长度不匹配: ${actualImg.length} vs ${refImg.length}`);
+    }
+    const stats = computeErrorStats(actualImg, refImg);
+    if (!Number.isFinite(stats.mae) || !Number.isFinite(stats.maxAe) || !Number.isFinite(stats.rmse)) {
+      throw new Error("数值对齐计算出现非有限值 (NaN/Infinity)");
+    }
+
     renderRgbTensorToCanvas(actualImg, els.outputCanvas);
     els.outputTitle.textContent = "对齐基准：青蛙 (frog) · CFG s=2 · 20 步";
 
-    const stats = computeErrorStats(actualImg, refImg);
     els.alignResultBox.innerHTML = `
       <strong>PyTorch vs 浏览器 (${runner.backendStatus.ep.toUpperCase()}) 端到端对齐结果（20 步 DDIM + CFG s=2 + VAE 解码）：</strong><br/>
       MAE = <code>${stats.mae.toExponential(3)}</code> ·
@@ -293,7 +376,8 @@ async function handleRunAlignment() {
     els.statusText.textContent = "跨端对齐校验完成。";
   } catch (err) {
     console.error(err);
-    els.alignResultBox.textContent = `对齐测试失败：${err?.message || String(err)}`;
+    els.alignResultBox.textContent = `跨端对齐校验失败：${err?.message || String(err)}`;
+    els.statusText.textContent = `对齐校验失败：${err?.message || String(err)}`;
   } finally {
     setBusy(false);
   }
@@ -302,6 +386,7 @@ async function handleRunAlignment() {
 function bindEvents() {
   els.classButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (state.busy) return;
       const id = Number.parseInt(btn.dataset.classId, 10);
       if (!Number.isFinite(id)) return;
       els.classButtons.forEach((b) => b.classList.remove("active"));
@@ -312,6 +397,7 @@ function bindEvents() {
 
   els.cfgButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (state.busy) return;
       const cfg = Number.parseFloat(btn.dataset.cfg);
       if (!Number.isFinite(cfg)) return;
       els.cfgButtons.forEach((b) => b.classList.remove("active"));
@@ -322,16 +408,19 @@ function bindEvents() {
 
   els.stepButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (state.busy) return;
       const steps = Number.parseInt(btn.dataset.steps, 10);
       if (!Number.isFinite(steps)) return;
       els.stepButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.steps = steps;
       updateTimestepsPreview();
+      syncIdleProgress();
     });
   });
 
   els.randomSeedBtn.addEventListener("click", () => {
+    if (state.busy) return;
     const s = Math.floor(Math.random() * 1_000_000);
     els.seedInput.value = String(s);
     state.seed = s;
@@ -358,6 +447,7 @@ function bindEvents() {
 async function init() {
   bindEvents();
   updateTimestepsPreview();
+  syncIdleProgress();
   updateModelMetrics();
   await runner.detectBackend();
   updateBackendBanner();
