@@ -5,11 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mini-DDPM WebGPU — 浏览器端手写数字扩散生成</title>
     <link rel="stylesheet" href="./style.css" />
+    <style>
+      .top-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+      .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+      .nav-pill { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 9px; font-size: 0.86rem; font-weight: 600; text-decoration: none; color: var(--muted); border: 1px solid transparent; }
+      .nav-pill:hover { color: var(--text); background: var(--surface-alt); border-color: var(--border); }
+      .nav-pill.active { color: var(--accent); background: var(--accent-soft); border-color: rgba(37, 99, 235, 0.25); }
+      .nav-note { font-size: 0.8rem; color: var(--muted); }
+    </style>
     <!-- ONNX Runtime Web with WebGPU Execution Provider -->
     <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
   </head>
   <body>
     <div class="page-wrap">
+      <nav class="top-nav" aria-label="系列页面导航">
+        <div class="nav-links">
+          <a class="nav-pill active" href="./">MNIST DDPM (题目 1–3)</a>
+          <a class="nav-pill" href="./cifar/">CIFAR-10 CFG (题目 8)</a>
+        </div>
+        <span class="nav-note">点击可切换体验 CIFAR-10 潜空间 CFG 生成</span>
+      </nav>
       <header class="hero">
         <div>
           <h1>Mini-DDPM WebGPU</h1>

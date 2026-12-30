@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini-DDPM CIFAR-10 CFG — 题目 8 浏览器端潜空间扩散生成</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="./cifar.css" />
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
+  </head>
+  <body>
+    <div class="page-wrap">
+      <nav class="top-nav" aria-label="系列页面导航">
+        <div class="nav-links">
+          <a class="nav-pill" href="../">MNIST DDPM (题目 1–3)</a>
+          <a class="nav-pill active" href="./">CIFAR-10 CFG (题目 8)</a>
+        </div>
+        <span class="nav-note">Latent 16×16×4 · VAE Decoder · 纯浏览器端推理</span>
+      </nav>
+
+      <header class="hero">
+        <div>
+          <h1>Mini-DDPM CIFAR-10 CFG</h1>
+          <p>
+            题目 8 潜空间扩散模型浏览器端演示：使用 ONNX Runtime Web（优先 WebGPU，自动兼容 WASM）运行 Latent DDIM + Classifier-Free Guidance 与 VAE 解码。
+          </p>
+        </div>
+        <div class="hero-tags">
+          <span class="tag">CIFAR-10 32×32 RGB</span>
+          <span class="tag">Latent 16×16×4 (f=2)</span>
+          <span class="tag">CFG + DDIM η=0</span>
+          <span class="tag">WebGPU / WASM</span>
+        </div>
+      </header>
+
+      <div id="backend-banner" class="banner">
+        <span id="backend-badge" class="badge">正在检测...</span>
+        <span id="backend-detail">正在检查浏览器 WebGPU 支持状态...</span>
+      </div>
+
+      <main class="main-grid">
+        <section class="card">
+          <h2>生成配置</h2>
+
+          <div class="control-group">
+            <span class="control-label">目标类别（CIFAR-10 10 类）</span>
+            <div class="class-grid">
+              <button type="button" class="class-btn" data-class-id="0"><span>0 · 飞机</span><span class="cls-en">airplane</span></button>
+              <button type="button" class="class-btn" data-class-id="1"><span>1 · 汽车</span><span class="cls-en">automobile</span></button>
+              <button type="button" class="class-btn" data-class-id="2"><span>2 · 鸟</span><span class="cls-en">bird</span></button>
+              <button type="button" class="class-btn" data-class-id="3"><span>3 · 猫</span><span class="cls-en">cat</span></button>
+              <button type="button" class="class-btn" data-class-id="4"><span>4 · 鹿</span><span class="cls-en">deer</span></button>
+              <button type="button" class="class-btn" data-class-id="5"><span>5 · 狗</span><span class="cls-en">dog</span></button>
+              <button type="button" class="class-btn active" data-class-id="6"><span>6 · 青蛙</span><span class="cls-en">frog</span></button>
+              <button type="button" class="class-btn" data-class-id="7"><span>7 · 马</span><span class="cls-en">horse</span></button>
+              <button type="button" class="class-btn" data-class-id="8"><span>8 · 船</span><span class="cls-en">ship</span></button>
+              <button type="button" class="class-btn" data-class-id="9"><span>9 · 卡车</span><span class="cls-en">truck</span></button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">CFG 引导强度 s（ε_cfg = ε_∅ + s(ε_y - ε_∅)）</span>
+            <div class="cfg-row">
+              <button type="button" class="step-btn cfg-btn" data-cfg="0">0 (无条件)</button>
+              <button type="button" class="step-btn cfg-btn" data-cfg="1">1</button>
+              <button type="button" class="step-btn cfg-btn active" data-cfg="2">2 (推荐)</button>
+              <button type="button" class="step-btn cfg-btn" data-cfg="4">4</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">DDIM 采样步数（η = 0）</span>
+            <div class="step-row">
+              <button type="button" class="step-btn" data-steps="10">10</button>
+              <button type="button" class="step-btn active" data-steps="20">20</button>
+              <button type="button" class="step-btn" data-steps="50">50</button>
+            </div>
+            <div id="timesteps-preview" class="hint-text"></div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="seed-input">固定种子（同一种子可复现相同噪声）</label>
+            <div class="seed-row">
+              <input id="seed-input" type="number" value="2026" step="1" />
+              <button type="button" id="random-seed-btn" class="btn-secondary">随机</button>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="generate-btn" class="btn-primary">生成图像</button>
+            <button type="button" id="switch-grid-btn" class="btn-secondary">固定噪声 · 10 类切换</button>
+            <button type="button" id="preload-btn" class="btn-secondary">预加载模型</button>
+          </div>
+          <p class="hint-text">
+            首次运行需下载约 55.6 MB 模型（UNet 49.7 MB + VAE Decoder 5.9 MB），随后自动缓存在浏览器内存中。
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>生成结果与性能统计</h2>
+
+          <div class="cifar-canvas-stage">
+            <canvas id="output-canvas" class="cifar-canvas-main" width="32" height="32"></canvas>
+            <span id="output-title" class="canvas-label">等待生成 (32×32 RGB 放大显示)</span>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="status-text">就绪，点击“生成图像”开始采样。</span>
+              <span id="progress-label">0 / 20</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-bar" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <span class="metric-label">模型状态</span>
+              <strong id="metric-model-state">未加载</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">首次加载耗时</span>
+              <strong id="metric-first-load">尚未加载</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">DDIM 去噪耗时</span>
+              <strong id="metric-ddim-time">—</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">VAE 解码耗时</span>
+              <strong id="metric-vae-time">—</strong>
+            </div>
+          </div>
+
+          <div class="history-wrap">
+            <h3>最近生成记录</h3>
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>类别</th>
+                  <th>CFG</th>
+                  <th>步数</th>
+                  <th>种子</th>
+                  <th>总耗时</th>
+                </tr>
+              </thead>
+              <tbody id="history-body">
+                <tr class="empty-row"><td colspan="5">暂无记录</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <section id="switch-grid-section" class="card align-inline" hidden>
+        <h2>固定初始噪声 · 10 类切换网格</h2>
+        <p class="hint-text">十个类别共享完全相同的初始潜变量噪声 x_T，展示类别嵌入与 CFG 对物体语义、背景与构图的引导效果。</p>
+        <div id="switch-grid-container" class="switch-grid"></div>
+      </section>
+
+      <section class="card align-inline">
+        <div class="align-header">
+          <div>
+            <h2>跨端数值对齐验证（PyTorch vs 浏览器）</h2>
+            <p class="hint-text">读取固定二进制初始噪声 <code>alignment/x_T.bin</code>，校验 20 步 DDIM (frog, CFG s=2) + VAE 解码输出。</p>
+          </div>
+          <button type="button" id="run-align-btn" class="btn-secondary">运行对齐校验</button>
+        </div>
+        <div id="align-result-box" class="align-result-box" hidden></div>
+      </section>
+    </div>
+
+    <script type="module" src="./src/cifar_app.js"></script>
+  </body>
+</html>

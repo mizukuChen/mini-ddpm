@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-30T17:02:08",
+  "task": "Task 8: CIFAR-10 Class-Conditional LDM + CFG",
+  "scale_factor": 1.0223558316767059,
+  "null_class_id": 10,
+  "classes": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "diffusion": {
+    "timesteps": 1000,
+    "beta_start": 0.0001,
+    "beta_end": 0.02,
+    "schedule": "linear",
+    "clip_x0": false
+  },
+  "models": {
+    "unet": {
+      "file": "models/unet_cifar_cfg.onnx",
+      "size_mb": 49.736,
+      "nodes": 1509,
+      "op_types": [
+        "Add",
+        "Cast",
+        "Concat",
+        "Constant",
+        "Conv",
+        "Cos",
+        "Div",
+        "Gather",
+        "Gemm",
+        "InstanceNormalization",
+        "MatMul",
+        "Mul",
+        "Reshape",
+        "Resize",
+        "Shape",
+        "Sigmoid",
+        "Sin",
+        "Slice",
+        "Softmax",
+        "Transpose",
+        "Unsqueeze"
+      ],
+      "ort_verify": [
+        {
+          "batch_size": 1,
+          "mae": 3.374036623426946e-07,
+          "max_ae": 3.337860107421875e-06,
+          "rmse": 4.908367827738402e-07
+        },
+        {
+          "batch_size": 2,
+          "mae": 3.2414664019597694e-07,
+          "max_ae": 3.337860107421875e-06,
+          "rmse": 4.632752563793474e-07
+        }
+      ]
+    },
+    "vae_decoder": {
+      "file": "models/vae_decoder_f2.onnx",
+      "size_mb": 5.87,
+      "nodes": 168,
+      "op_types": [
+        "Add",
+        "Constant",
+        "Conv",
+        "InstanceNormalization",
+        "Mul",
+        "Reshape",
+        "Resize",
+        "Shape",
+        "Sigmoid"
+      ],
+      "ort_verify": [
+        {
+          "batch_size": 1,
+          "mae": 1.1143263378698975e-07,
+          "max_ae": 8.344650268554688e-07,
+          "rmse": 1.497477057910146e-07
+        },
+        {
+          "batch_size": 2,
+          "mae": 1.1843646774423178e-07,
+          "max_ae": 8.344650268554688e-07,
+          "rmse": 1.5692808119638357e-07
+        }
+      ]
+    }
+  }
+}

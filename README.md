@@ -2,7 +2,9 @@
 
 将从零训练的 MNIST [无条件 DDPM](https://github.com/mizukuChen/mini-ddpm-mnist) 与 [类别条件 DDPM](https://github.com/mizukuChen/mini-ddpm-conditional) 导出为 ONNX，并通过 **JavaScript + ONNX Runtime Web (WebGPU)** 部署为纯静态网页应用，全部推理均在用户浏览器本地 GPU 内执行。
 
-- **在线演示（GitHub Pages）**：https://mizukuChen.github.io/mini-ddpm/
+- **在线演示（GitHub Pages）**：
+  - MNIST (题目 1–3)：https://mizukuChen.github.io/mini-ddpm/
+  - CIFAR-10 CFG (题目 8)：https://mizukuChen.github.io/mini-ddpm/cifar/
 - **前置训练仓库**：[mizukuChen/mini-ddpm-mnist](https://github.com/mizukuChen/mini-ddpm-mnist)（无条件）、[mizukuChen/mini-ddpm-conditional](https://github.com/mizukuChen/mini-ddpm-conditional)（类别条件）
 - **详细测试记录**：见 [TEST_REPORT.md](./TEST_REPORT.md)
 
