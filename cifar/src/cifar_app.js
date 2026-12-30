@@ -16,7 +16,7 @@ const schedule = createLinearSchedule();
 const IMG_ELEMS = 3 * IMG_SIZE * IMG_SIZE;
 
 const state = {
-  classId: 6, // frog
+  classId: 7, // horse
   cfgScale: 2,
   steps: 20,
   seed: 2026,
