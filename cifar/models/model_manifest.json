@@ -72,7 +72,15 @@
           "max_ae": 0.00048482418060302734,
           "rmse": 0.00010587759607005864
         }
-      ]
+      ],
+      "chunks": [
+        "models/unet_cifar_cfg.onnx.part0",
+        "models/unet_cifar_cfg.onnx.part1",
+        "models/unet_cifar_cfg.onnx.part2",
+        "models/unet_cifar_cfg.onnx.part3"
+      ],
+      "total_bytes": 59065256,
+      "chunk_bytes": 15728640
     },
     "vae_decoder": {
       "file": "models/vae_decoder_f2.onnx",
@@ -102,7 +110,8 @@
           "max_ae": 1.1920928955078125e-06,
           "rmse": 1.6083082243767421e-07
         }
-      ]
+      ],
+      "total_bytes": 6155185
     }
   }
 }

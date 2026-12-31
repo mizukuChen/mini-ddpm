@@ -154,8 +154,14 @@ function appendHistoryRow({ label, cfgScale, steps, seed, totalMs }) {
 }
 
 async function ensureModelsReady() {
-  await runner.ensureLoaded((msg) => {
-    els.statusText.textContent = msg;
+  await runner.ensureLoaded((info) => {
+    const text = typeof info === "string" ? info : info.text;
+    els.statusText.textContent = text;
+    if (info && typeof info.ratio === "number") {
+      const clamped = Math.min(1, Math.max(0, info.ratio));
+      els.progressBar.style.width = `${(clamped * 100).toFixed(1)}%`;
+      els.progressLabel.textContent = `${Math.round(clamped * 100)}%`;
+    }
   });
   updateBackendBanner();
   updateModelMetrics();

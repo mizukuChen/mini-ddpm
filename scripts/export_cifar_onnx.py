@@ -159,6 +159,17 @@ def export_single_file_onnx(
     return ops, len(onnx_model.graph.node), fp16_converted
 
 
+def split_file_into_chunks(src_path: Path, chunk_size: int = 15 * 1024 * 1024) -> tuple[list[str], int]:
+    """Split a large binary file into <=15 MiB chunks for CDN/GitHub compatibility."""
+    data = src_path.read_bytes()
+    chunks: list[str] = []
+    for idx, offset in enumerate(range(0, len(data), chunk_size)):
+        part_path = src_path.parent / f"{src_path.name}.part{idx}"
+        part_path.write_bytes(data[offset : offset + chunk_size])
+        chunks.append(f"models/{part_path.name}")
+    return chunks, len(data)
+
+
 def verify_ort(
     pt_fn,
     onnx_path: Path,
@@ -471,6 +482,18 @@ def main() -> None:
     }
     with (OUT_ALIGN_DIR / "alignment_manifest.json").open("w", encoding="utf-8") as f:
         json.dump(align_manifest, f, indent=2)
+
+    # 4. Split large UNet ONNX into <=15 MiB chunks for fast CDN download & GitHub <50MB compliance
+    chunk_size = 15 * 1024 * 1024
+    chunks, unet_total_bytes = split_file_into_chunks(unet_onnx_path, chunk_size=chunk_size)
+    manifest["models"]["unet"]["chunks"] = chunks
+    manifest["models"]["unet"]["total_bytes"] = unet_total_bytes
+    manifest["models"]["unet"]["chunk_bytes"] = chunk_size
+    manifest["models"]["vae_decoder"]["total_bytes"] = vae_onnx_path.stat().st_size
+    with (OUT_MODELS_DIR / "model_manifest.json").open("w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+    unet_onnx_path.unlink()
+    print(f"Split {unet_onnx_path.name} into {len(chunks)} chunks ({unet_total_bytes:,} bytes) and removed unsplit file.")
     print(f"Saved manifest and alignment fixtures to {OUT_MODELS_DIR} and {OUT_ALIGN_DIR}")
 
 
