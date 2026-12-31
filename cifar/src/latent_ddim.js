@@ -4,6 +4,8 @@
  */
 
 export const TIMESTEPS = 1000;
+export const DEFAULT_T_MAX = 979;
+export const X0_CLAMP_LIMIT = 5.0;
 export const BETA_START = 1e-4;
 export const BETA_END = 0.02;
 export const LATENT_C = 4;
@@ -57,18 +59,45 @@ export function createLinearSchedule(
   return { timesteps, betaStart, betaEnd, betas, alphas, alphasCumprod };
 }
 
-export function makeDdimTimesteps(numSteps, timesteps = TIMESTEPS) {
-  if (numSteps < 1 || numSteps > timesteps) {
-    throw new Error(`numSteps must be in [1, ${timesteps}], got ${numSteps}`);
+export function createCosineSchedule(timesteps = TIMESTEPS, s = 0.008) {
+  const steps = timesteps + 1;
+  const f = new Float64Array(steps);
+  for (let i = 0; i < steps; i++) {
+    const val = Math.cos(((i / timesteps + s) / (1.0 + s)) * Math.PI * 0.5);
+    f[i] = val * val;
   }
-  if (numSteps === timesteps) {
-    const seq = new Array(timesteps);
-    for (let i = 0; i < timesteps; i++) seq[i] = timesteps - 1 - i;
+  const betas = new Float32Array(timesteps);
+  const alphas = new Float32Array(timesteps);
+  const alphasCumprod = new Float32Array(timesteps);
+
+  let prod = 1.0;
+  for (let i = 0; i < timesteps; i++) {
+    const rawBeta = 1.0 - f[i + 1] / f[i];
+    const beta = Math.fround(Math.min(0.999, Math.max(1e-5, rawBeta)));
+    const alpha = Math.fround(1.0 - beta);
+    prod = Math.fround(prod * alpha);
+    betas[i] = beta;
+    alphas[i] = alpha;
+    alphasCumprod[i] = prod;
+  }
+  return { timesteps, schedule: "cosine", s, betas, alphas, alphasCumprod };
+}
+
+export function makeDdimTimesteps(numSteps, tMax = DEFAULT_T_MAX) {
+  if (numSteps < 1 || numSteps > tMax + 1) {
+    throw new Error(`numSteps must be in [1, ${tMax + 1}], got ${numSteps}`);
+  }
+  if (numSteps === 1) {
+    return [tMax];
+  }
+  if (numSteps === tMax + 1) {
+    const seq = new Array(tMax + 1);
+    for (let i = 0; i <= tMax; i++) seq[i] = tMax - i;
     return seq;
   }
   const asc = new Array(numSteps);
   for (let i = 0; i < numSteps; i++) {
-    asc[i] = roundToEven(((timesteps - 1) * i) / (numSteps - 1));
+    asc[i] = roundToEven((tMax * i) / (numSteps - 1));
   }
   return asc.reverse();
 }
@@ -112,6 +141,7 @@ export async function runLatentCfgDdim({
   schedule,
   classId,
   cfgScale,
+  x0Clamp = X0_CLAMP_LIMIT,
   onStep = null,
 }) {
   let x = new Float32Array(xT);
@@ -149,7 +179,10 @@ export async function runLatentCfgDdim({
 
     const xNext = new Float32Array(LATENT_ELEMS);
     for (let i = 0; i < LATENT_ELEMS; i++) {
-      const x0Pred = (x[i] - sqrtOneMinusAlphaBarT * eps[i]) / sqrtAlphaBarT;
+      let x0Pred = (x[i] - sqrtOneMinusAlphaBarT * eps[i]) / sqrtAlphaBarT;
+      if (x0Clamp !== null && x0Clamp !== undefined) {
+        x0Pred = Math.max(-x0Clamp, Math.min(x0Clamp, x0Pred));
+      }
       xNext[i] = sqrtAlphaBarPrev * x0Pred + dirCoef * eps[i];
     }
     x = xNext;

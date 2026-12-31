@@ -27,9 +27,9 @@
         </div>
         <div class="hero-tags">
           <span class="tag">CIFAR-10 32×32</span>
-          <span class="tag">Latent 16×16×4</span>
+          <span class="tag">29.3M AdaGN U-Net</span>
+          <span class="tag">Cosine + Min-SNR-5</span>
           <span class="tag">CFG + DDIM η=0</span>
-          <span class="tag">WebGPU / WASM</span>
         </div>
       </header>
 
@@ -63,7 +63,7 @@
             <div id="cfg-row" class="step-row">
               <button type="button" class="step-btn cfg-btn" data-cfg="0">0 (无条件)</button>
               <button type="button" class="step-btn cfg-btn" data-cfg="1">1</button>
-              <button type="button" class="step-btn cfg-btn active" data-cfg="2">2 (推荐)</button>
+              <button type="button" class="step-btn cfg-btn active" data-cfg="2.5">2.5 (推荐)</button>
               <button type="button" class="step-btn cfg-btn" data-cfg="4">4</button>
             </div>
           </div>
@@ -71,9 +71,9 @@
           <div class="control-group">
             <span class="control-label">DDIM 采样步数（η = 0）</span>
             <div id="step-row" class="step-row">
-              <button type="button" class="step-btn ddim-step-btn" data-steps="10">10</button>
-              <button type="button" class="step-btn ddim-step-btn active" data-steps="20">20</button>
-              <button type="button" class="step-btn ddim-step-btn" data-steps="50">50</button>
+              <button type="button" class="step-btn ddim-step-btn" data-steps="20">20</button>
+              <button type="button" class="step-btn ddim-step-btn active" data-steps="50">50</button>
+              <button type="button" class="step-btn ddim-step-btn" data-steps="100">100</button>
             </div>
             <div id="timesteps-preview" class="hint-text"></div>
           </div>
@@ -81,11 +81,11 @@
           <div class="control-group">
             <label class="control-label" for="seed-input">固定种子（浏览器内可复现）</label>
             <div class="seed-row">
-              <input id="seed-input" type="number" value="2026" step="1" />
+              <input id="seed-input" type="number" value="1024" step="1" />
               <button type="button" id="random-seed-btn" class="btn">随机种子</button>
             </div>
             <div class="hint-text">
-              首次运行需下载约 55.6 MB 模型（UNet 49.7 MB + VAE Decoder 5.9 MB），随后缓存在浏览器内存中。
+              首次运行需下载约 62.2 MB 模型（UNet 56.3 MB FP16 + VAE Decoder 5.9 MB），随后缓存在浏览器内存中。
             </div>
           </div>
 
@@ -109,7 +109,7 @@
           <div class="progress-wrap">
             <div class="progress-head">
               <span id="status-text">等待开始生成...</span>
-              <span id="progress-label">0 / 20</span>
+              <span id="progress-label">0 / 50</span>
             </div>
             <div class="progress-track">
               <div id="progress-bar" class="progress-fill"></div>
@@ -164,7 +164,7 @@
         <summary class="align-summary">跨端数值对齐验证（PyTorch vs 浏览器 · 可选展开）</summary>
         <div class="align-body">
           <div class="align-head">
-            <p class="hint-text">读取固定二进制初始噪声 <code>alignment/x_T.bin</code>，校验 20 步 DDIM (frog, CFG s=2) + VAE 解码输出。</p>
+            <p class="hint-text">读取固定二进制初始噪声 <code>alignment/x_T.bin</code>，校验 20 步 Cosine DDIM (frog, CFG s=2.5) + VAE 解码输出。</p>
             <button type="button" id="run-align-btn" class="btn">运行对齐校验</button>
           </div>
           <div id="align-result-box" class="align-result-box" hidden></div>

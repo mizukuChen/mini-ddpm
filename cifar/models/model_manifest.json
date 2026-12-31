@@ -1,7 +1,15 @@
 {
-  "generated_at": "2026-12-30T17:02:08",
+  "generated_at": "2026-12-31T19:12:37",
   "task": "Task 8: CIFAR-10 Class-Conditional LDM + CFG",
-  "scale_factor": 1.0223558316767059,
+  "model_stage": "Stage 6: c128 + AdaGN + Min-SNR-5 + Cosine 120k",
+  "unet_params": 29331844,
+  "weight_precision": "fp16_storage_fp32_compute",
+  "t_max": 979,
+  "x0_clamp": [
+    -5.0,
+    5.0
+  ],
+  "scale_factor": 1.0223557693772527,
   "null_class_id": 10,
   "classes": [
     "airplane",
@@ -19,14 +27,15 @@
     "timesteps": 1000,
     "beta_start": 0.0001,
     "beta_end": 0.02,
-    "schedule": "linear",
+    "schedule": "cosine",
     "clip_x0": false
   },
   "models": {
     "unet": {
       "file": "models/unet_cifar_cfg.onnx",
-      "size_mb": 49.736,
-      "nodes": 1509,
+      "size_mb": 56.329,
+      "nodes": 1891,
+      "fp16_weight_tensors": 93,
       "op_types": [
         "Add",
         "Cast",
@@ -53,15 +62,15 @@
       "ort_verify": [
         {
           "batch_size": 1,
-          "mae": 3.374036623426946e-07,
-          "max_ae": 3.337860107421875e-06,
-          "rmse": 4.908367827738402e-07
+          "mae": 7.045532402116805e-05,
+          "max_ae": 0.0003281831741333008,
+          "rmse": 8.816910849418491e-05
         },
         {
           "batch_size": 2,
-          "mae": 3.2414664019597694e-07,
-          "max_ae": 3.337860107421875e-06,
-          "rmse": 4.632752563793474e-07
+          "mae": 8.378140046261251e-05,
+          "max_ae": 0.00048482418060302734,
+          "rmse": 0.00010587759607005864
         }
       ]
     },
@@ -83,15 +92,15 @@
       "ort_verify": [
         {
           "batch_size": 1,
-          "mae": 1.1143263378698975e-07,
+          "mae": 1.1140078726157299e-07,
           "max_ae": 8.344650268554688e-07,
-          "rmse": 1.497477057910146e-07
+          "rmse": 1.4855258712032082e-07
         },
         {
           "batch_size": 2,
-          "mae": 1.1843646774423178e-07,
-          "max_ae": 8.344650268554688e-07,
-          "rmse": 1.5692808119638357e-07
+          "mae": 1.208978801514604e-07,
+          "max_ae": 1.1920928955078125e-06,
+          "rmse": 1.6083082243767421e-07
         }
       ]
     }

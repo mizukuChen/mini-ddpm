@@ -3,7 +3,7 @@ import {
   IMG_SIZE,
   LATENT_ELEMS,
   computeErrorStats,
-  createLinearSchedule,
+  createCosineSchedule,
   generateSeededGaussianNoise,
   makeDdimTimesteps,
   renderRgbTensorToCanvas,
@@ -12,14 +12,14 @@ import {
 import { CifarOrtRunner } from "./cifar_ort_runner.js";
 
 const runner = new CifarOrtRunner();
-const schedule = createLinearSchedule();
+const schedule = createCosineSchedule();
 const IMG_ELEMS = 3 * IMG_SIZE * IMG_SIZE;
 
 const state = {
   classId: 7, // horse
-  cfgScale: 2,
-  steps: 20,
-  seed: 2026,
+  cfgScale: 2.5,
+  steps: 50,
+  seed: 1024,
   busy: false,
 };
 
@@ -187,7 +187,6 @@ async function handleGenerateSingle() {
 
     const cls = CIFAR10_CLASSES[snap.classId];
     const clsLabel = snap.cfgScale === 0 ? "无条件 (∅)" : `${cls.zh} (${cls.en})`;
-    els.outputTitle.textContent = `${clsLabel} · CFG s=${snap.cfgScale} · ${snap.steps} 步`;
     els.progressBar.style.width = "0%";
     els.progressLabel.textContent = `0 / ${snap.steps}`;
     els.statusText.textContent = `正在生成 ${clsLabel}...`;
@@ -218,6 +217,7 @@ async function handleGenerateSingle() {
     const t2 = performance.now();
 
     renderRgbTensorToCanvas(imgTensor, els.outputCanvas);
+    els.outputTitle.textContent = `${clsLabel} · CFG s=${snap.cfgScale} · ${snap.steps} 步`;
     const ddimMs = t1 - t0;
     const vaeMs = t2 - t1;
     els.metricDdimTime.textContent = fmtMs(ddimMs);
@@ -329,7 +329,7 @@ async function handleRunAlignment() {
   if (state.busy) return;
   setBusy(true);
   els.alignResultBox.hidden = false;
-  els.alignResultBox.textContent = "正在加载模型并运行 20 步 DDIM (frog, CFG s=2) 跨端数值对齐测试...";
+  els.alignResultBox.textContent = "正在加载模型并运行 20 步 Cosine DDIM (frog, CFG s=2.5) 跨端数值对齐测试...";
   try {
     await ensureModelsReady();
     const manifestResp = await fetch("./alignment/alignment_manifest.json");
@@ -339,7 +339,7 @@ async function handleRunAlignment() {
     const manifest = await manifestResp.json();
     const [xT, refImg] = await Promise.all([
       fetchFloat32Binary(`./${manifest.x_T.file}`, LATENT_ELEMS),
-      fetchFloat32Binary(`./${manifest.ref_cfg2_y6_ddim20.file}`, IMG_ELEMS),
+      fetchFloat32Binary(`./${manifest.ref_cfg25_y6_ddim20.file}`, IMG_ELEMS),
     ]);
     const timesteps = makeDdimTimesteps(20);
 
@@ -350,7 +350,7 @@ async function handleRunAlignment() {
       timesteps,
       schedule,
       classId: 6,
-      cfgScale: 2.0,
+      cfgScale: 2.5,
     });
     const actualImg = await runner.decodeLatent(latent);
     const elapsed = performance.now() - t0;
@@ -364,10 +364,12 @@ async function handleRunAlignment() {
     }
 
     renderRgbTensorToCanvas(actualImg, els.outputCanvas);
-    els.outputTitle.textContent = "对齐基准：青蛙 (frog) · CFG s=2 · 20 步";
+    els.outputTitle.textContent = "对齐基准：青蛙 (frog) · CFG s=2.5 · 20 步";
+    els.progressBar.style.width = "100%";
+    els.progressLabel.textContent = "20 / 20";
 
     els.alignResultBox.innerHTML = `
-      <strong>PyTorch vs 浏览器 (${runner.backendStatus.ep.toUpperCase()}) 端到端对齐结果（20 步 DDIM + CFG s=2 + VAE 解码）：</strong><br/>
+      <strong>PyTorch/ORT vs 浏览器 (${runner.backendStatus.ep.toUpperCase()}) 端到端对齐结果（20 步 Cosine DDIM + CFG s=2.5 + VAE 解码）：</strong><br/>
       MAE = <code>${stats.mae.toExponential(3)}</code> ·
       MaxAE = <code>${stats.maxAe.toExponential(3)}</code> ·
       RMSE = <code>${stats.rmse.toExponential(3)}</code> ·
